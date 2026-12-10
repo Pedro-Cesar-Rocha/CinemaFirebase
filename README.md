@@ -140,13 +140,33 @@ a cada execução. Os pôsteres são protegidos por direitos autorais: use-os ap
 
 ## Estrutura
 
+Arquitetura **MVC** em camadas, com [Lombok](https://projectlombok.org/) para construtores, getters, builders e loggers.
+Cada requisição segue `controller → service → repository → Firebase`.
+
 ```
-src/main/java/.../cinemafirebase
-  config/       Firebase Admin SDK e Remote Config
-  seguranca/    tokens do Firebase, papéis, App Check
-  comum/        Firestore, mapeamento e erros
-  filme/ sala/ sessao/ ingresso/ cliente/ cupom/ bomboniere/ notificacao/ relatorio/
-firebase/       regras, índices e template do Remote Config
-functions/      Cloud Functions (Node)
-postman/        collection e ambiente
+src/main/java/com/ifgoiano/cinemafirebase
+  controller/     endpoints REST: recebem a requisição e delegam ao service
+  service/        regras de negócio e transações
+    regra/        cálculos puros (preço, conflito de horário)
+  repository/     acesso ao Firestore, Realtime Database e Cloud Storage
+  model/          documentos do domínio (records com @Builder) e enums
+  dto/request/    corpos de requisição, com validação
+  dto/response/   respostas que não são documentos
+  security/       tokens do Firebase, usuário autenticado, App Check
+  config/         Admin SDK, Spring Security, administrador inicial
+  exception/      erros da API (ProblemDetail)
+  util/           mapeamento record ↔ documento, CPF
+src/main/resources/static      View (front de testes)
+  index.html, css/
+  js/main.js      navegação entre as telas
+  js/views/       uma tela por arquivo
+  js/components/  tabela, formulário, CRUD
+  js/services/    chamadas à API
+  js/core/        estado compartilhado
+  js/config/      SDK Web do Firebase
+firebase/         regras, índices e template do Remote Config
+functions/        Cloud Functions (Node)
+postman/          collection e ambiente
 ```
+
+No IntelliJ, o suporte a Lombok já vem instalado; aceite habilitar o processamento de anotações se ele pedir.

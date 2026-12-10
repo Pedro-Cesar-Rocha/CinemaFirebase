@@ -9,5 +9,4 @@ public class CinemaFirebaseApplication {
     public static void main(String[] args) {
         SpringApplication.run(CinemaFirebaseApplication.class, args);
     }
-
 }

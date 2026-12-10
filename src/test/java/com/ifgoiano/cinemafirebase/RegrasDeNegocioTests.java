@@ -1,13 +1,13 @@
 package com.ifgoiano.cinemafirebase;
 
-import com.ifgoiano.cinemafirebase.cliente.Cpf;
-import com.ifgoiano.cinemafirebase.comum.Mapeador;
-import com.ifgoiano.cinemafirebase.cupom.Cupom;
-import com.ifgoiano.cinemafirebase.ingresso.Ingresso;
-import com.ifgoiano.cinemafirebase.ingresso.Precificacao;
-import com.ifgoiano.cinemafirebase.sala.Sala;
-import com.ifgoiano.cinemafirebase.sessao.Agenda;
-import com.ifgoiano.cinemafirebase.sessao.Assento;
+import com.ifgoiano.cinemafirebase.model.Assento;
+import com.ifgoiano.cinemafirebase.model.Cupom;
+import com.ifgoiano.cinemafirebase.model.Ingresso;
+import com.ifgoiano.cinemafirebase.model.Sala;
+import com.ifgoiano.cinemafirebase.service.regra.Agenda;
+import com.ifgoiano.cinemafirebase.service.regra.Precificacao;
+import com.ifgoiano.cinemafirebase.util.Cpf;
+import com.ifgoiano.cinemafirebase.util.Mapeador;
 import org.junit.jupiter.api.Test;
 
 import java.time.DayOfWeek;
@@ -22,7 +22,7 @@ class RegrasDeNegocioTests {
     private static final Instant AGORA = Instant.parse("2027-01-10T18:00:00Z");
 
     private long preco(Ingresso.Tipo tipo, DayOfWeek dia, int cupom) {
-        return Precificacao.calcular(2000, Sala.Tipo.SALA_3D.percentualPreco(), tipo, dia, 50, 50, cupom);
+        return Precificacao.calcular(2000, Sala.Tipo.SALA_3D.getPercentualPreco(), tipo, dia, 50, 50, cupom);
     }
 
     @Test
