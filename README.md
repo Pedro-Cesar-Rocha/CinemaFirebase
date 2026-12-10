@@ -109,6 +109,22 @@ A API responde em `http://localhost:8081`. Se o Maven reclamar do `JAVA_HOME`, a
 
 Com a API no ar, abra `http://localhost:8081`. É HTML, CSS e JavaScript puro (`src/main/resources/static`), com o SDK Web do Firebase para o login (e-mail ou Google), o mapa de assentos em tempo real (Firestore) e os contadores ao vivo (Realtime Database). As telas de administração aparecem para quem tem o papel `ADMIN`.
 
+## Massa de teste
+
+Com a API no ar (e Node 18 ou mais novo):
+
+```bash
+node scripts/popular-dados.mjs
+```
+
+O script cria 12 filmes reais (sinopse e pôster obtidos da Wikipédia, com o pôster enviado ao Storage),
+salas, produtos, cupons, sessões para os próximos 7 dias, clientes, ingressos, check-ins, avaliações e
+pedidos. Tudo passa pela própria API, então as regras de negócio valem também para os dados de teste.
+Ele lê as credenciais de `postman/cinema.local.postman_environment.json` (veja a seção Postman).
+
+Os filmes e produtos já existentes não são duplicados, mas sessões, ingressos e pedidos são acrescentados
+a cada execução. Os pôsteres são protegidos por direitos autorais: use-os apenas em ambiente de teste.
+
 ## Postman
 
 1. Importe `postman/CinemaFirebase.postman_collection.json`.
