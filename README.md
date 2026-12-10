@@ -87,6 +87,8 @@ firebase deploy
 
 Os índices levam alguns minutos para ficar prontos. Sem eles, várias consultas falham com `FAILED_PRECONDITION`.
 
+No **primeiro** deploy de um projeto, algumas Functions podem falhar com "Permission denied while using the Eventarc Service Agent". É a propagação de permissões do Google: espere alguns minutos e rode `firebase deploy --only functions` de novo.
+
 ### 3. Subir a API
 
 Defina o primeiro administrador (criado ou promovido na subida) e execute:
