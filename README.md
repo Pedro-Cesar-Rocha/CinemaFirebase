@@ -105,6 +105,10 @@ A API responde em `http://localhost:8081`. Se o Maven reclamar do `JAVA_HOME`, a
 .\mvnw.cmd test
 ```
 
+## Front de testes
+
+Com a API no ar, abra `http://localhost:8081`. É HTML, CSS e JavaScript puro (`src/main/resources/static`), com o SDK Web do Firebase para o login (e-mail ou Google), o mapa de assentos em tempo real (Firestore) e os contadores ao vivo (Realtime Database). As telas de administração aparecem para quem tem o papel `ADMIN`.
+
 ## Postman
 
 1. Importe `postman/CinemaFirebase.postman_collection.json`.

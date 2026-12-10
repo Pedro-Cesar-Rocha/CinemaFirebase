@@ -29,6 +29,9 @@ public class SecurityConfig {
                                 "/api/produtos/**", "/api/config").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/registrar").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // Front de testes (src/main/resources/static)
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/*.js", "/*.css", "/favicon.ico")
+                        .permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) ->
                         response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Autenticacao necessaria")))
