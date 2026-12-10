@@ -160,7 +160,7 @@ src/main/resources/static      View (front de testes)
   index.html, css/
   js/main.js      navegação entre as telas
   js/views/       uma tela por arquivo
-  js/components/  tabela, formulário, CRUD
+  js/components/  tabela, formulário, CRUD, janelas, rótulos
   js/services/    chamadas à API
   js/core/        estado compartilhado
   js/config/      SDK Web do Firebase

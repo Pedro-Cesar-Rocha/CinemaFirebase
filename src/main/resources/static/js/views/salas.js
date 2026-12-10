@@ -1,14 +1,21 @@
-import { crud } from "../components/ui.js";
+import { h, selo, crud } from "../components/ui.js";
+import { TIPO_SALA } from "../components/rotulos.js";
 
 export async function telaSalas(destino) {
   await crud(destino, {
-    titulo: "Salas", url: "/api/salas",
+    titulo: "Salas", url: "/api/salas", novo: "Nova sala", editar: "Editar sala",
+    subtitulo: (salas) => `${salas.length} sala(s)`,
     campos: [
-      { n: "nome", l: "Nome" }, { n: "tipo", l: "Tipo", t: "select", o: ["PADRAO_2D", "SALA_3D", "IMAX", "VIP"] },
-      { n: "fileiras", l: "Fileiras", t: "number", v: 5 }, { n: "assentosPorFileira", l: "Por fileira", t: "number", v: 8 },
+      { n: "nome", l: "Nome" }, { n: "tipo", l: "Tipo", t: "select", o: Object.entries(TIPO_SALA) },
+      { n: "fileiras", l: "Fileiras", t: "number", v: 5 }, { n: "assentosPorFileira", l: "Assentos por fileira", t: "number", v: 8 },
       { n: "assentosPcd", l: "Assentos PCD", t: "lista", v: "A1" }, { n: "ativa", l: "Ativa", t: "checkbox" },
     ],
-    colunas: [["Nome", (s) => s.nome], ["Tipo", (s) => s.tipo], ["Lugares", (s) => s.fileiras * s.assentosPorFileira],
-      ["Ativa", (s) => (s.ativa ? "sim" : "nao")]],
+    renderizar: (salas, botoesDe) => h("div", { className: "grade" }, salas.map((s) =>
+      h("article", { className: s.ativa ? "cartao" : "cartao inativo" },
+        h("div", { className: "barra" }, h("h3", {}, s.nome), selo(TIPO_SALA[s.tipo], "azul")),
+        h("p", { className: "preco" }, `${s.fileiras * s.assentosPorFileira} lugares`),
+        h("p", { className: "suave" }, `${s.fileiras} fileiras × ${s.assentosPorFileira} · PCD: ${s.assentosPcd.join(", ") || "nenhum"}`),
+        selo(s.ativa ? "Ativa" : "Inativa", s.ativa ? "verde" : "vermelho"),
+        h("div", { className: "acoes" }, botoesDe(s))))),
   });
 }

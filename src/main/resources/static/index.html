@@ -3,16 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cinema Firebase - testes</title>
+  <meta name="color-scheme" content="dark">
+  <title>Cinema Firebase</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AC%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <header>
-    <h1>Cinema Firebase</h1>
-    <div id="conta"></div>
+  <header class="topo">
+    <div class="topo-linha">
+      <div class="marca"><span class="marca-icone">🎬</span><span>Cinema <strong>Firebase</strong></span></div>
+      <div id="conta"></div>
+    </div>
+    <nav id="abas" aria-label="Telas"></nav>
   </header>
-  <nav id="abas"></nav>
-  <main id="tela"></main>
+  <main id="tela"><div class="carregador" aria-label="Carregando"></div></main>
   <div id="aviso" role="status"></div>
   <script type="module" src="/js/main.js"></script>
 </body>
