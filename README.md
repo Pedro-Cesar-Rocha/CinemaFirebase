@@ -1,0 +1,130 @@
+# CinemaFirebase
+
+API REST de um sistema de cinema em **Java 21 + Spring Boot 4**, com o **Firebase** como plataforma.
+
+## Recursos do Firebase utilizados
+
+| Recurso | Onde é usado |
+|---|---|
+| Authentication | Login por e-mail/senha e Google; papéis em *custom claims* (`ADMIN`, `ATENDENTE`, `CLIENTE`); revogação de tokens; link de redefinição de senha |
+| Cloud Firestore | Banco principal: transações, lotes, subcoleções, consulta de grupo de coleções, agregações (`count`, `sum`, `average`), paginação por cursor, índices compostos, TTL, listener em tempo real |
+| Realtime Database | Contadores de ocupação ao vivo por sessão |
+| Cloud Storage | Pôsteres dos filmes |
+| Cloud Functions (2ª geração e gatilho de Auth) | Gatilhos de Auth, Firestore e Storage, funções agendadas e função chamável (pasta `functions/`) |
+| Cloud Messaging | Push de compra e cancelamento, tópico `estreias`, campanhas |
+| Remote Config | Regras de negócio ajustáveis sem novo deploy |
+| App Check | Filtro opcional na API (`CINEMA_APP_CHECK=true`) e na função chamável |
+| Security Rules | Firestore, Storage e Realtime Database (pasta `firebase/`) |
+| Emulator Suite | Portas configuradas em `firebase.json` |
+
+## Documentos (coleções)
+
+| Coleção | Conteúdo | CRUD |
+|---|---|---|
+| `filmes` | Catálogo | `/api/filmes` |
+| `filmes/{id}/avaliacoes` | Notas dos clientes | `/api/filmes/{id}/avaliacoes` |
+| `salas` | Layout e tipo das salas | `/api/salas` |
+| `sessoes` | Programação | `/api/sessoes` |
+| `sessoes/{id}/assentos` | Assentos reservados e vendidos | `/api/sessoes/{id}/reservas` |
+| `ingressos` | Vendas | `/api/ingressos` |
+| `clientes` | Perfis | `/api/clientes` |
+| `clientes/{uid}/notificacoes` | Histórico de push | `/api/notificacoes` |
+| `produtos` | Bomboniere | `/api/produtos` |
+| `pedidos` | Pedidos da bomboniere | `/api/pedidos` |
+| `cupons` | Descontos | `/api/cupons` |
+| `cpfs` | Índice de unicidade de CPF | interno |
+| `auditoria` | Trilha gravada pelas Functions | `/api/relatorios/auditoria` |
+
+## Regras de negócio
+
+**Programação**
+- Duas sessões não se sobrepõem na mesma sala (duração do filme + limpeza).
+- 3D só em sala 3D ou IMAX. Filme encerrado e sala inativa não recebem sessões.
+- Sessão com assentos ocupados não muda filme, sala, horário nem formato.
+- Filme ou sala com sessões futuras não pode ser excluído.
+
+**Venda**
+- Reserva temporária de assento (10 min). A compra é uma transação: o mesmo assento não é vendido duas vezes.
+- Máximo de 6 ingressos por compra; vendas encerram 15 min após o início.
+- Filmes 16+ e 18+ exigem data de nascimento compatível.
+- Preço = base × tipo de sala (2D 100%, 3D 125%, IMAX 150%, VIP 180%). Meia-entrada e quarta-feira dão 50% e **não acumulam**. Cupom incide por último.
+- Meia-entrada exige documento. Cada real gasto vale 1 ponto de fidelidade.
+- Cliente cancela até 2 h antes. Cancelar a sessão estorna todos os ingressos.
+- Check-in aceita cada código uma vez, de 60 min antes até o fim da sessão.
+
+**Outras**
+- Só avalia quem assistiu (ingresso validado), uma nota por filme.
+- Pedido baixa o estoque na mesma transação; cancelar devolve.
+- CPF válido e único. CPF e data de nascimento só são corrigidos por administrador.
+- Conta com ingresso para sessão futura não pode ser excluída.
+
+Os números acima vêm do Remote Config (`firebase/remoteconfig.template.json`).
+
+## Como executar
+
+### 1. Chave de administrador
+
+No console do Firebase: **Configurações do projeto → Contas de serviço → Gerar nova chave privada**.
+Salve como `%USERPROFILE%\cinema-secrets\serviceAccount.json` (ou aponte `FIREBASE_CREDENTIALS`).
+**Nunca coloque esse arquivo no repositório.**
+
+### 2. Publicar regras, índices e Functions
+
+Necessário uma vez (e a cada mudança). Requer Node 22+ e o plano Blaze.
+
+```powershell
+npm install -g firebase-tools
+```
+```powershell
+firebase login
+```
+```powershell
+npm --prefix functions install
+```
+```powershell
+firebase deploy
+```
+
+Os índices levam alguns minutos para ficar prontos. Sem eles, várias consultas falham com `FAILED_PRECONDITION`.
+
+### 3. Subir a API
+
+Defina o primeiro administrador (criado ou promovido na subida) e execute:
+
+```powershell
+$env:CINEMA_ADMIN_EMAIL = "admin@cinema.test"; $env:CINEMA_ADMIN_SENHA = "escolha-uma-senha"; .\mvnw.cmd spring-boot:run
+```
+
+A API responde em `http://localhost:8081`. Se o Maven reclamar do `JAVA_HOME`, aponte-o para um JDK 21.
+
+### Testes unitários
+
+```powershell
+.\mvnw.cmd test
+```
+
+## Postman
+
+1. Importe `postman/CinemaFirebase.postman_collection.json`.
+2. Importe `postman/cinema.exemplo.postman_environment.json` e preencha `apiKey` (Chave de API da Web, em Configurações do projeto), `adminEmail`, `adminSenha` e `senhaCliente`. Se existir o arquivo `cinema.local.postman_environment.json` (fora do Git), importe-o: já vem preenchido.
+3. **Run collection**, com a pasta `99 - Manuais` desmarcada. As requisições dependem umas das outras e devem rodar em ordem.
+
+### Login com Google
+
+1. No Google Cloud Console, em **APIs e serviços → Credenciais**, abra o cliente OAuth "Web client (auto created by Google Service)" e adicione o URI de redirecionamento `https://developers.google.com/oauthplayground`.
+2. No [OAuth Playground](https://developers.google.com/oauthplayground), clique na engrenagem, marque **Use your own OAuth credentials** e informe o ID e a chave secreta do cliente.
+3. Autorize os escopos `openid email profile`, troque o código e copie o `id_token`.
+4. Cole em `googleIdToken` e execute **99 → Login com Google**. Depois chame **Meu perfil**.
+
+## Estrutura
+
+```
+src/main/java/.../cinemafirebase
+  config/       Firebase Admin SDK e Remote Config
+  seguranca/    tokens do Firebase, papéis, App Check
+  comum/        Firestore, mapeamento e erros
+  filme/ sala/ sessao/ ingresso/ cliente/ cupom/ bomboniere/ notificacao/ relatorio/
+firebase/       regras, índices e template do Remote Config
+functions/      Cloud Functions (Node)
+postman/        collection e ambiente
+```

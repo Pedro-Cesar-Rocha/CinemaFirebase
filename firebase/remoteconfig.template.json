@@ -1,0 +1,12 @@
+{
+  "parameters": {
+    "max_ingressos_por_compra": { "defaultValue": { "value": "6" }, "valueType": "NUMBER", "description": "Maximo de assentos por compra ou reserva" },
+    "minutos_reserva": { "defaultValue": { "value": "10" }, "valueType": "NUMBER", "description": "Duracao da reserva temporaria de assento" },
+    "horas_limite_cancelamento": { "defaultValue": { "value": "2" }, "valueType": "NUMBER", "description": "Antecedencia minima para o cliente cancelar" },
+    "desconto_meia_percentual": { "defaultValue": { "value": "50" }, "valueType": "NUMBER" },
+    "desconto_quarta_percentual": { "defaultValue": { "value": "50" }, "valueType": "NUMBER", "description": "Promocao de quarta-feira" },
+    "minutos_tolerancia_venda": { "defaultValue": { "value": "15" }, "valueType": "NUMBER", "description": "Venda apos o inicio da sessao" },
+    "minutos_checkin_antecedencia": { "defaultValue": { "value": "60" }, "valueType": "NUMBER" },
+    "minutos_limpeza_sala": { "defaultValue": { "value": "20" }, "valueType": "NUMBER", "description": "Intervalo entre sessoes" }
+  }
+}

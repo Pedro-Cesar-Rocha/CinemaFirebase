@@ -31,3 +31,13 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Firebase / segredos ###
+*serviceAccount*.json
+*firebase-adminsdk*.json
+.env
+.env.*
+node_modules/
+.firebase/
+*-debug.log
+postman/*.local.postman_environment.json
