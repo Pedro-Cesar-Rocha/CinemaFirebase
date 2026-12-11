@@ -43,10 +43,6 @@ const TELAS = {
       { nome: "precoCentavos", rotulo: "Preço (R$)", tipo: "preco" },
     ],
   },
-  comprar: {
-    titulo: "Comprar ingresso",
-    campos: [],
-  },
   ingressos: {
     soAdmin: true,
     titulo: "Ingressos",
@@ -165,48 +161,28 @@ function mostrarFormulario(refs, item) {
 
 const reais = (centavos) => (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-/** Compra pelo proprio cliente: escolhe a sessao e um assento livre, e ve os seus ingressos. */
-async function mostrarCompra(atual) {
-  const [sessoes, filmes, salas, meus] = await Promise.all(["sessoes", "filmes", "salas", "ingressos/meus"].map((c) => api("GET", c)));
-  if (atual !== pedido) return;
-  const refs = {
-    filmeId: Object.fromEntries(filmes.map((f) => [f.id, f.titulo])),
-    salaId: Object.fromEntries(salas.map((s) => [s.id, s.nome])),
-  };
-  const porId = Object.fromEntries(sessoes.map((s) => [s.id, s]));
-  const opcao = (value, texto) => criar("option", { value }, texto);
+/** Abre (ou fecha) os assentos logo abaixo da sessao. Clicar num assento livre faz a compra. */
+async function mostrarAssentos(sessao, sala, linha) {
+  const jaAberto = linha.nextElementSibling?.className === "assentos";
+  const livres = jaAberto ? [] : await api("GET", `sessoes/${sessao.id}/assentos-livres`);
+  document.querySelector("tr.assentos")?.remove();
+  if (jaAberto) return;
 
-  const sessao = criar("select", { required: true }, opcao("", "Escolha..."),
-    ...sessoes.filter((s) => new Date(s.inicio) > Date.now())
-      .sort((a, b) => a.inicio.localeCompare(b.inicio))
-      .map((s) => opcao(s.id, `${TELAS.sessoes.nome(s, refs)} - ${reais(s.precoCentavos)}`)));
-  const assento = criar("select", { required: true }, opcao("", "Escolha a sessão"));
-  sessao.onchange = () => executar(async () => {
-    const livres = sessao.value ? await api("GET", `sessoes/${sessao.value}/assentos-livres`) : [];
-    assento.replaceChildren(opcao("", "Escolha..."), ...livres.map((a) => opcao(a, a)));
+  const comprar = (assento) => executar(async () => {
+    if (!confirm(`Comprar o assento ${assento} por ${reais(sessao.precoCentavos)}?`)) return;
+    avisar("");
+    await api("POST", "ingressos/comprar", { sessaoId: sessao.id, assento });
+    const rolagem = window.scrollY;
+    await mostrar();
+    window.scrollTo(0, rolagem);
   });
-
-  const form = $("formulario");
-  form.hidden = false;
-  form.replaceChildren(criar("label", {}, "Sessão", sessao), criar("label", {}, "Assento", assento), criar("button", {}, "Comprar"));
-  form.onsubmit = (evento) => {
-    evento.preventDefault();
-    executar(async () => {
-      avisar("");
-      await api("POST", "ingressos/comprar", { sessaoId: sessao.value, assento: assento.value });
-      await mostrar();
-    });
-  };
-
-  $("lista").append(
-    criar("tr", {}, ...["Meus ingressos", "Assento", "Preço"].map((c) => criar("th", {}, c))),
-    ...meus.map((i) => {
-      const s = porId[i.sessaoId];
-      return criar("tr", {},
-        criar("td", {}, s ? TELAS.sessoes.nome(s, refs) : "(sessão removida)"),
-        criar("td", {}, i.assento),
-        criar("td", {}, s ? reais(s.precoCentavos) : "-"));
-    }));
+  const fileiras = Array.from({ length: sala.fileiras }, (_, f) => criar("div", {},
+    ...Array.from({ length: sala.assentosPorFileira }, (_, n) => {
+      const assento = String.fromCharCode(65 + f) + (n + 1);
+      return criar("button", { type: "button", disabled: !livres.includes(assento), onclick: () => comprar(assento) }, assento);
+    })));
+  linha.after(criar("tr", { className: "assentos" },
+    criar("td", { colSpan: linha.cells.length }, criar("p", {}, "Clique em um assento livre para comprar:"), ...fileiras)));
 }
 
 /** Contas do Authentication: o administrador promove ou rebaixa as outras. */
@@ -237,30 +213,47 @@ async function mostrar() {
   $("lista").replaceChildren();
   for (const botao of $("abas").children) botao.classList.toggle("ativa", botao.value === aba);
 
-  if (aba === "comprar") return mostrarCompra(atual);
   if (aba === "usuarios") {
     $("formulario").hidden = true;
     return mostrarUsuarios(atual);
   }
 
-  const [itens, refs] = await Promise.all([api("GET", aba), referencias(aba)]);
+  const vende = aba === "sessoes"; // a tela de sessoes tambem vende ingressos
+  let [itens, refs, meus, salas] = await Promise.all([
+    api("GET", aba), referencias(aba),
+    vende ? api("GET", "ingressos/meus") : [],
+    vende ? api("GET", "salas") : [],
+  ]);
   if (atual !== pedido) return;
+  const futura = (sessao) => new Date(sessao.inicio) > Date.now();
+  const meusAssentos = (sessao) => meus.filter((i) => i.sessaoId === sessao.id).map((i) => i.assento).sort().join(", ");
+  if (vende) {
+    // O usuario comum ve as proximas sessoes e as que ele ja tem ingresso. As proximas vem primeiro.
+    itens = itens.filter((s) => admin || futura(s) || meusAssentos(s))
+      .sort((a, b) => futura(b) - futura(a) || a.inicio.localeCompare(b.inicio));
+  }
   $("formulario").hidden = !admin;
   if (admin) mostrarFormulario(refs);
 
   const texto = (item, c) => {
     if (c.ref) return refs[c.nome][item[c.nome]] ?? "(removido)";
-    if (c.tipo === "preco") return (item[c.nome] / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    if (c.tipo === "preco") return reais(item[c.nome]);
     if (c.tipo === "datetime-local") return dataHora(item[c.nome]);
     return item[c.nome] ?? "";
   };
-  const colunas = [...(tela.foto ? ["Foto"] : []), ...tela.campos.map((c) => c.rotulo), ...(admin ? [""] : [])];
-  $("lista").append(
-    criar("tr", {}, ...colunas.map((c) => criar("th", {}, c))),
-    ...itens.map((item) => criar("tr", {},
-      ...(tela.foto ? [criar("td", {}, item.posterUrl ? criar("img", { src: item.posterUrl, alt: item.titulo }) : "-")] : []),
-      ...tela.campos.map((c) => criar("td", {}, String(texto(item, c)))),
-      ...(admin ? [criar("td", {},
+  const acoes = (item) => {
+    const botoes = [];
+    const sala = vende && salas.find((s) => s.id === item.salaId);
+    if (sala && futura(item)) {
+      botoes.push(criar("button", {
+        onclick: (evento) => {
+          const linha = evento.target.closest("tr");
+          executar(() => mostrarAssentos(item, sala, linha));
+        },
+      }, "Comprar"));
+    }
+    if (admin) {
+      botoes.push(
         criar("button", { onclick: () => mostrarFormulario(refs, item) }, "Editar"),
         criar("button", {
           onclick: () => executar(async () => {
@@ -269,7 +262,21 @@ async function mostrar() {
             await api("DELETE", `${aba}/${item.id}`);
             await mostrar();
           }),
-        }, "Excluir"))] : []))));
+        }, "Excluir"));
+    }
+    return botoes;
+  };
+
+  const temAcoes = admin || vende;
+  const colunas = [...(tela.foto ? ["Foto"] : []), ...tela.campos.map((c) => c.rotulo.replace(" (R$)", "")),
+    ...(vende ? ["Meus assentos"] : []), ...(temAcoes ? [""] : [])];
+  $("lista").append(
+    criar("tr", {}, ...colunas.map((c) => criar("th", {}, c))),
+    ...itens.map((item) => criar("tr", {},
+      ...(tela.foto ? [criar("td", {}, item.posterUrl ? criar("img", { src: item.posterUrl, alt: item.titulo }) : "-")] : []),
+      ...tela.campos.map((c) => criar("td", {}, String(texto(item, c)))),
+      ...(vende ? [criar("td", {}, meusAssentos(item) || "-")] : []),
+      ...(temAcoes ? [criar("td", {}, ...acoes(item))] : []))));
 }
 
 $("abas").append(...Object.entries(TELAS).map(([id, tela]) => criar("button", {

@@ -27,8 +27,8 @@ Regras: não se vende o mesmo assento duas vezes na mesma sessão (a venda é um
 o assento precisa existir na sala, e não se exclui um documento que
 outro ainda usa (por exemplo, um filme com sessões).
 
-Perfis de acesso: quem está logado vê filmes, salas e sessões, e compra ingressos para si na aba
-**Comprar ingresso** (`POST /api/ingressos/comprar` e `GET /api/ingressos/meus`). Só o **administrador** cadastra, altera e
+Perfis de acesso: quem está logado vê filmes, salas e sessões, e compra ingressos para si no botão
+**Comprar** da aba Sessões (`POST /api/ingressos/comprar` e `GET /api/ingressos/meus`). Só o **administrador** cadastra, altera e
 exclui, e só ele acessa todos os ingressos, clientes e usuários. O papel é um *custom claim* do Authentication; na aba
 **Usuários** um administrador promove ou rebaixa outras contas (`/api/usuarios`). Para o primeiro admin,
 suba a aplicação uma vez com a variável `CINEMA_ADMIN_EMAIL`.
