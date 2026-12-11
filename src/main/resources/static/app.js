@@ -43,6 +43,10 @@ const TELAS = {
       { nome: "precoCentavos", rotulo: "Preço (R$)", tipo: "preco" },
     ],
   },
+  comprar: {
+    titulo: "Comprar ingresso",
+    campos: [],
+  },
   ingressos: {
     soAdmin: true,
     titulo: "Ingressos",
@@ -159,6 +163,52 @@ function mostrarFormulario(refs, item) {
   };
 }
 
+const reais = (centavos) => (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+/** Compra pelo proprio cliente: escolhe a sessao e um assento livre, e ve os seus ingressos. */
+async function mostrarCompra(atual) {
+  const [sessoes, filmes, salas, meus] = await Promise.all(["sessoes", "filmes", "salas", "ingressos/meus"].map((c) => api("GET", c)));
+  if (atual !== pedido) return;
+  const refs = {
+    filmeId: Object.fromEntries(filmes.map((f) => [f.id, f.titulo])),
+    salaId: Object.fromEntries(salas.map((s) => [s.id, s.nome])),
+  };
+  const porId = Object.fromEntries(sessoes.map((s) => [s.id, s]));
+  const opcao = (value, texto) => criar("option", { value }, texto);
+
+  const sessao = criar("select", { required: true }, opcao("", "Escolha..."),
+    ...sessoes.filter((s) => new Date(s.inicio) > Date.now())
+      .sort((a, b) => a.inicio.localeCompare(b.inicio))
+      .map((s) => opcao(s.id, `${TELAS.sessoes.nome(s, refs)} - ${reais(s.precoCentavos)}`)));
+  const assento = criar("select", { required: true }, opcao("", "Escolha a sessão"));
+  sessao.onchange = () => executar(async () => {
+    const livres = sessao.value ? await api("GET", `sessoes/${sessao.value}/assentos-livres`) : [];
+    assento.replaceChildren(opcao("", "Escolha..."), ...livres.map((a) => opcao(a, a)));
+  });
+
+  const form = $("formulario");
+  form.hidden = false;
+  form.replaceChildren(criar("label", {}, "Sessão", sessao), criar("label", {}, "Assento", assento), criar("button", {}, "Comprar"));
+  form.onsubmit = (evento) => {
+    evento.preventDefault();
+    executar(async () => {
+      avisar("");
+      await api("POST", "ingressos/comprar", { sessaoId: sessao.value, assento: assento.value });
+      await mostrar();
+    });
+  };
+
+  $("lista").append(
+    criar("tr", {}, ...["Meus ingressos", "Assento", "Preço"].map((c) => criar("th", {}, c))),
+    ...meus.map((i) => {
+      const s = porId[i.sessaoId];
+      return criar("tr", {},
+        criar("td", {}, s ? TELAS.sessoes.nome(s, refs) : "(sessão removida)"),
+        criar("td", {}, i.assento),
+        criar("td", {}, s ? reais(s.precoCentavos) : "-"));
+    }));
+}
+
 /** Contas do Authentication: o administrador promove ou rebaixa as outras. */
 async function mostrarUsuarios(atual) {
   const usuarios = await api("GET", "usuarios");
@@ -187,6 +237,7 @@ async function mostrar() {
   $("lista").replaceChildren();
   for (const botao of $("abas").children) botao.classList.toggle("ativa", botao.value === aba);
 
+  if (aba === "comprar") return mostrarCompra(atual);
   if (aba === "usuarios") {
     $("formulario").hidden = true;
     return mostrarUsuarios(atual);

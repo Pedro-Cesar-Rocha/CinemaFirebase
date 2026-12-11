@@ -15,7 +15,7 @@ import java.util.concurrent.ExecutionException;
 /** CRUD basico de uma colecao do Firestore. */
 public abstract class FirestoreRepository<T extends Record & Documento> {
 
-    private final CollectionReference colecao;
+    protected final CollectionReference colecao;
     private final Class<T> tipo;
     private final String rotulo;
 
@@ -35,6 +35,10 @@ public abstract class FirestoreRepository<T extends Record & Documento> {
 
     public List<T> listarPor(String campo, String valor) {
         return consultar(colecao.whereEqualTo(campo, valor));
+    }
+
+    public boolean existe(String id) {
+        return aguardar(colecao.document(id).get()).exists();
     }
 
     public T buscar(String id) {
@@ -61,13 +65,19 @@ public abstract class FirestoreRepository<T extends Record & Documento> {
                 .toList();
     }
 
-    private static <R> R aguardar(ApiFuture<R> futuro) {
+    protected static <R> R aguardar(ApiFuture<R> futuro) {
         try {
             return futuro.get();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(e);
         } catch (ExecutionException e) {
+            // Erros lancados dentro de uma transacao chegam embrulhados
+            for (Throwable causa = e.getCause(); causa != null; causa = causa.getCause()) {
+                if (causa instanceof ApiException api) {
+                    throw api;
+                }
+            }
             throw new IllegalStateException(e.getCause());
         }
     }

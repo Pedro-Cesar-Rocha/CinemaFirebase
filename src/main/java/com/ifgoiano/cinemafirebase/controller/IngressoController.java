@@ -1,7 +1,9 @@
 package com.ifgoiano.cinemafirebase.controller;
 
+import com.ifgoiano.cinemafirebase.model.Compra;
 import com.ifgoiano.cinemafirebase.model.Ingresso;
 import com.ifgoiano.cinemafirebase.service.IngressoService;
+import com.google.firebase.auth.FirebaseAuthException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -49,5 +52,18 @@ public class IngressoController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void excluir(@PathVariable String id) {
         service.excluir(id);
+    }
+
+    // As duas rotas abaixo valem para qualquer usuario logado (ver SecurityConfig)
+
+    @GetMapping("/meus")
+    List<Ingresso> meus(Principal logado) {
+        return service.listarDoCliente(logado.getName());
+    }
+
+    @PostMapping("/comprar")
+    @ResponseStatus(HttpStatus.CREATED)
+    Ingresso comprar(@Valid @RequestBody Compra compra, Principal logado) throws FirebaseAuthException {
+        return service.comprar(logado.getName(), compra);
     }
 }

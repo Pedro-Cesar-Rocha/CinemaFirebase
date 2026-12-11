@@ -23,11 +23,13 @@ CRUD de cinema em **Java 21 + Spring Boot 4**, para mostrar o básico do **Fireb
 Cada coleção tem `GET`, `GET /{id}`, `POST`, `PUT /{id}` e `DELETE /{id}`.
 A foto do filme é enviada em `POST /api/filmes/{id}/poster` (campo `arquivo`).
 
-Regras: não se vende o mesmo assento duas vezes na mesma sessão, e não se exclui um documento que
+Regras: não se vende o mesmo assento duas vezes na mesma sessão (a venda é uma transação do Firestore),
+o assento precisa existir na sala, e não se exclui um documento que
 outro ainda usa (por exemplo, um filme com sessões).
 
-Perfis de acesso: quem está logado vê filmes, salas e sessões. Só o **administrador** cadastra, altera e
-exclui, e só ele acessa ingressos, clientes e usuários. O papel é um *custom claim* do Authentication; na aba
+Perfis de acesso: quem está logado vê filmes, salas e sessões, e compra ingressos para si na aba
+**Comprar ingresso** (`POST /api/ingressos/comprar` e `GET /api/ingressos/meus`). Só o **administrador** cadastra, altera e
+exclui, e só ele acessa todos os ingressos, clientes e usuários. O papel é um *custom claim* do Authentication; na aba
 **Usuários** um administrador promove ou rebaixa outras contas (`/api/usuarios`). Para o primeiro admin,
 suba a aplicação uma vez com a variável `CINEMA_ADMIN_EMAIL`.
 

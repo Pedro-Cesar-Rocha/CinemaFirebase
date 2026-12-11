@@ -1,6 +1,7 @@
 package com.ifgoiano.cinemafirebase.service;
 
 import com.ifgoiano.cinemafirebase.exception.ApiException;
+import com.ifgoiano.cinemafirebase.model.Ingresso;
 import com.ifgoiano.cinemafirebase.model.Sessao;
 import com.ifgoiano.cinemafirebase.repository.FilmeRepository;
 import com.ifgoiano.cinemafirebase.repository.IngressoRepository;
@@ -43,6 +44,13 @@ public class SessaoService {
             throw ApiException.conflito("Exclua antes os ingressos desta sessao");
         }
         sessoes.excluir(id);
+    }
+
+    public List<String> assentosLivres(String id) {
+        var vendidos = ingressos.listarPor("sessaoId", id).stream().map(Ingresso::assento).toList();
+        return salas.buscar(buscar(id).salaId()).assentos().stream()
+                .filter(assento -> !vendidos.contains(assento))
+                .toList();
     }
 
     private Sessao salvar(String id, Sessao d) {

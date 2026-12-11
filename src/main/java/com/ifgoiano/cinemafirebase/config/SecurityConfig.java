@@ -13,7 +13,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/** A pagina e publica. Logado, ve filmes, salas e sessoes; o resto da API e so do administrador. */
+/** A pagina e publica. Logado, ve o catalogo e compra ingressos; o resto da API e so do administrador. */
 @Configuration
 public class SecurityConfig {
 
@@ -27,6 +27,8 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/filmes/**", "/api/salas/**", "/api/sessoes/**")
                         .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/ingressos/meus").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/ingressos/comprar").authenticated()
                         .requestMatchers("/api/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) ->

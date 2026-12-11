@@ -50,4 +50,9 @@ public class SessaoController {
     void excluir(@PathVariable String id) {
         service.excluir(id);
     }
+
+    @GetMapping("/{id}/assentos-livres")
+    List<String> assentosLivres(@PathVariable String id) {
+        return service.assentosLivres(id);
+    }
 }
