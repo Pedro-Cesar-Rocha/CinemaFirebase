@@ -62,6 +62,11 @@ const TELAS = {
       { nome: "telefone", rotulo: "Telefone", opcional: true },
     ],
   },
+  usuarios: {
+    titulo: "Usuários",
+    soAdmin: true,
+    campos: [],
+  },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -154,6 +159,26 @@ function mostrarFormulario(refs, item) {
   };
 }
 
+/** Contas do Authentication: o administrador promove ou rebaixa as outras. */
+async function mostrarUsuarios(atual) {
+  const usuarios = await api("GET", "usuarios");
+  if (atual !== pedido) return;
+  const botao = (u) => criar("button", {
+    onclick: () => executar(async () => {
+      if (!confirm(`${u.admin ? "Remover o administrador de" : "Tornar administrador"} ${u.email}?`)) return;
+      avisar("");
+      await api(u.admin ? "DELETE" : "PUT", `usuarios/${u.id}/admin`);
+      await mostrar();
+    }),
+  }, u.admin ? "Remover admin" : "Tornar admin");
+  $("lista").append(
+    criar("tr", {}, ...["E-mail", "Papel", ""].map((c) => criar("th", {}, c))),
+    ...usuarios.map((u) => criar("tr", {},
+      criar("td", {}, u.email ?? u.id),
+      criar("td", {}, u.admin ? "Administrador" : "Usuário"),
+      criar("td", {}, u.id === auth.currentUser.uid ? "(você)" : botao(u)))));
+}
+
 async function mostrar() {
   const atual = ++pedido;
   const tela = TELAS[aba];
@@ -161,6 +186,11 @@ async function mostrar() {
   $("formulario").replaceChildren();
   $("lista").replaceChildren();
   for (const botao of $("abas").children) botao.classList.toggle("ativa", botao.value === aba);
+
+  if (aba === "usuarios") {
+    $("formulario").hidden = true;
+    return mostrarUsuarios(atual);
+  }
 
   const [itens, refs] = await Promise.all([api("GET", aba), referencias(aba)]);
   if (atual !== pedido) return;

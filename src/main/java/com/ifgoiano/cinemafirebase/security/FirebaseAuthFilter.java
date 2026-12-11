@@ -29,7 +29,7 @@ public class FirebaseAuthFilter extends OncePerRequestFilter {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header != null && header.startsWith("Bearer ")) {
             try {
-                FirebaseToken token = auth.verifyIdToken(header.substring(7));
+                FirebaseToken token = auth.verifyIdToken(header.substring(7), true);
                 var papeis = "ADMIN".equals(token.getClaims().get("papel"))
                         ? List.of(new SimpleGrantedAuthority("ROLE_ADMIN")) : List.<SimpleGrantedAuthority>of();
                 SecurityContextHolder.getContext()

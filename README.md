@@ -27,8 +27,9 @@ Regras: não se vende o mesmo assento duas vezes na mesma sessão, e não se exc
 outro ainda usa (por exemplo, um filme com sessões).
 
 Perfis de acesso: quem está logado vê filmes, salas e sessões. Só o **administrador** cadastra, altera e
-exclui, e só ele acessa ingressos e clientes. O papel é um *custom claim* do Authentication. Para
-promover uma conta já criada, suba a aplicação uma vez com a variável `CINEMA_ADMIN_EMAIL`.
+exclui, e só ele acessa ingressos, clientes e usuários. O papel é um *custom claim* do Authentication; na aba
+**Usuários** um administrador promove ou rebaixa outras contas (`/api/usuarios`). Para o primeiro admin,
+suba a aplicação uma vez com a variável `CINEMA_ADMIN_EMAIL`.
 
 ## Como executar
 
@@ -37,7 +38,7 @@ promover uma conta já criada, suba a aplicação uma vez com a variável `CINEM
    **Nunca coloque esse arquivo no repositório.**
 2. Em **Authentication → Método de login**, deixe **E-mail/senha** e **Google** ativados.
 3. Suba a aplicação pelo IntelliJ ou com `.\mvnw.cmd spring-boot:run` (JDK 21).
-4. Abra `http://localhost:8081` e crie uma conta (ou entre com o Google).
+4. Abra `http://localhost:8081` e crie uma conta (com e-mail e senha ou com o Google).
 
 As regras de segurança (pasta `firebase/`) são publicadas com `firebase deploy`.
 
