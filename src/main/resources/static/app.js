@@ -44,6 +44,7 @@ const TELAS = {
     ],
   },
   ingressos: {
+    soAdmin: true,
     titulo: "Ingressos",
     campos: [
       { nome: "sessaoId", rotulo: "Sessão", ref: "sessoes" },
@@ -52,6 +53,7 @@ const TELAS = {
     ],
   },
   clientes: {
+    soAdmin: true,
     titulo: "Clientes",
     nome: (c) => c.nome,
     campos: [
@@ -65,6 +67,7 @@ const TELAS = {
 const $ = (id) => document.getElementById(id);
 let aba = "filmes";
 let pedido = 0; // descarta respostas de uma aba que ja foi trocada
+let admin = false; // so o administrador cadastra, edita e exclui (a API tambem confere)
 
 function criar(tag, props = {}, ...filhos) {
   const el = Object.assign(document.createElement(tag), props);
@@ -161,7 +164,8 @@ async function mostrar() {
 
   const [itens, refs] = await Promise.all([api("GET", aba), referencias(aba)]);
   if (atual !== pedido) return;
-  mostrarFormulario(refs);
+  $("formulario").hidden = !admin;
+  if (admin) mostrarFormulario(refs);
 
   const texto = (item, c) => {
     if (c.ref) return refs[c.nome][item[c.nome]] ?? "(removido)";
@@ -169,13 +173,13 @@ async function mostrar() {
     if (c.tipo === "datetime-local") return dataHora(item[c.nome]);
     return item[c.nome] ?? "";
   };
-  const colunas = [...(tela.foto ? ["Foto"] : []), ...tela.campos.map((c) => c.rotulo), ""];
+  const colunas = [...(tela.foto ? ["Foto"] : []), ...tela.campos.map((c) => c.rotulo), ...(admin ? [""] : [])];
   $("lista").append(
     criar("tr", {}, ...colunas.map((c) => criar("th", {}, c))),
     ...itens.map((item) => criar("tr", {},
       ...(tela.foto ? [criar("td", {}, item.posterUrl ? criar("img", { src: item.posterUrl, alt: item.titulo }) : "-")] : []),
       ...tela.campos.map((c) => criar("td", {}, String(texto(item, c)))),
-      criar("td", {},
+      ...(admin ? [criar("td", {},
         criar("button", { onclick: () => mostrarFormulario(refs, item) }, "Editar"),
         criar("button", {
           onclick: () => executar(async () => {
@@ -184,7 +188,7 @@ async function mostrar() {
             await api("DELETE", `${aba}/${item.id}`);
             await mostrar();
           }),
-        }, "Excluir")))));
+        }, "Excluir"))] : []))));
 }
 
 $("abas").append(...Object.entries(TELAS).map(([id, tela]) => criar("button", {
@@ -206,9 +210,13 @@ $("google").onclick = () => {
 };
 $("sair").onclick = () => executar(() => signOut(auth));
 
-onAuthStateChanged(auth, (usuario) => {
+onAuthStateChanged(auth, (usuario) => executar(async () => {
+  // true = busca um token novo, para uma promocao a administrador valer sem sair da conta
+  admin = !!usuario && (await usuario.getIdTokenResult(true)).claims.papel === "ADMIN";
   $("login").hidden = !!usuario;
   $("app").hidden = !usuario;
-  $("usuario").textContent = usuario?.email ?? "";
-  if (usuario) executar(mostrar);
-});
+  $("usuario").textContent = usuario ? usuario.email + (admin ? " (administrador)" : "") : "";
+  for (const botao of $("abas").children) botao.hidden = !admin && !!TELAS[botao.value].soAdmin;
+  aba = "filmes";
+  if (usuario) await mostrar();
+}));

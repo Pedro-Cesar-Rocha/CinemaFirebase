@@ -26,8 +26,9 @@ A foto do filme é enviada em `POST /api/filmes/{id}/poster` (campo `arquivo`).
 Regras: não se vende o mesmo assento duas vezes na mesma sessão, e não se exclui um documento que
 outro ainda usa (por exemplo, um filme com sessões).
 
-Não há perfis de acesso: **qualquer conta logada pode cadastrar, alterar e excluir**. É um projeto
-didático; não use assim em produção.
+Perfis de acesso: quem está logado vê filmes, salas e sessões. Só o **administrador** cadastra, altera e
+exclui, e só ele acessa ingressos e clientes. O papel é um *custom claim* do Authentication. Para
+promover uma conta já criada, suba a aplicação uma vez com a variável `CINEMA_ADMIN_EMAIL`.
 
 ## Como executar
 
@@ -36,14 +37,14 @@ didático; não use assim em produção.
    **Nunca coloque esse arquivo no repositório.**
 2. Em **Authentication → Método de login**, deixe **E-mail/senha** e **Google** ativados.
 3. Suba a aplicação pelo IntelliJ ou com `.\mvnw.cmd spring-boot:run` (JDK 21).
-4. Abra `http://localhost:8081`, crie uma conta e use as abas.
+4. Abra `http://localhost:8081` e crie uma conta (ou entre com o Google).
 
 As regras de segurança (pasta `firebase/`) são publicadas com `firebase deploy`.
 
 ## Postman
 
 Importe `postman/CinemaFirebase.postman_collection.json`, preencha as variáveis `email` e `senha` de uma
-conta existente, execute **Login** e depois as pastas na ordem em que aparecem.
+conta de administrador, execute **Login** e depois as pastas na ordem em que aparecem.
 
 ## Estrutura
 

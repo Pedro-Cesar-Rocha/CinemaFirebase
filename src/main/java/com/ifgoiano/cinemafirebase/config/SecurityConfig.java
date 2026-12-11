@@ -13,7 +13,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/** A pagina e publica; tudo em /api exige um usuario logado no Firebase Authentication. */
+/** A pagina e publica. Logado, ve filmes, salas e sessoes; o resto da API e so do administrador. */
 @Configuration
 public class SecurityConfig {
 
@@ -25,6 +25,9 @@ public class SecurityConfig {
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.js", "/style.css", "/favicon.ico")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/filmes/**", "/api/salas/**", "/api/sessoes/**")
+                        .authenticated()
+                        .requestMatchers("/api/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) ->
                         response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Autenticacao necessaria")))
