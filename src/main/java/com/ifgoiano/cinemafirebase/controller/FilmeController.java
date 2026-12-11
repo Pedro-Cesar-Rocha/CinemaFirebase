@@ -1,13 +1,11 @@
 package com.ifgoiano.cinemafirebase.controller;
 
-import com.ifgoiano.cinemafirebase.dto.request.FilmeRequest;
 import com.ifgoiano.cinemafirebase.model.Filme;
 import com.ifgoiano.cinemafirebase.service.FilmeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,11 +29,8 @@ public class FilmeController {
     private final FilmeService service;
 
     @GetMapping
-    List<Filme> listar(@RequestParam(required = false) Filme.Status status,
-            @RequestParam(required = false) String genero,
-            @RequestParam(required = false) String apos,
-            @RequestParam(defaultValue = "20") int limite) {
-        return service.listar(status, genero, apos, limite);
+    List<Filme> listar() {
+        return service.listar();
     }
 
     @GetMapping("/{id}")
@@ -45,27 +40,23 @@ public class FilmeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ADMIN')")
-    Filme criar(@Valid @RequestBody FilmeRequest dados) {
+    Filme criar(@Valid @RequestBody Filme dados) {
         return service.criar(dados);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    Filme atualizar(@PathVariable String id, @Valid @RequestBody FilmeRequest dados) {
+    Filme atualizar(@PathVariable String id, @Valid @RequestBody Filme dados) {
         return service.atualizar(id, dados);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('ADMIN')")
     void excluir(@PathVariable String id) {
         service.excluir(id);
     }
 
     @PostMapping(value = "/{id}/poster", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasRole('ADMIN')")
-    Filme poster(@PathVariable String id, @RequestParam("arquivo") MultipartFile arquivo) throws IOException {
-        return service.salvarPoster(id, arquivo);
+    Filme foto(@PathVariable String id, @RequestParam("arquivo") MultipartFile arquivo) throws IOException {
+        return service.salvarFoto(id, arquivo);
     }
 }

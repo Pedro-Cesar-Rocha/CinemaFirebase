@@ -1,0 +1,11 @@
+body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 16px; }
+[hidden] { display: none !important; }
+form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 16px; }
+label { display: flex; flex-direction: column; font-size: 14px; }
+input, select, button { font: inherit; padding: 4px 8px; }
+nav button { margin-right: 4px; }
+nav button.ativa { font-weight: bold; text-decoration: underline; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border-bottom: 1px solid #ccc; padding: 6px; text-align: left; }
+td img { width: 60px; }
+#aviso { color: #b00020; }

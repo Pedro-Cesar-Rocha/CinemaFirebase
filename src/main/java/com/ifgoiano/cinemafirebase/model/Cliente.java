@@ -1,14 +1,8 @@
 package com.ifgoiano.cinemafirebase.model;
 
-import lombok.Builder;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.List;
-
-/** O ID do documento e o UID do Firebase Authentication. */
-@Builder
-public record Cliente(String id, String nome, String email, String cpf, LocalDate dataNascimento,
-        String telefone, Papel papel, long pontos, List<String> tokensDispositivo, Instant criadoEm)
+public record Cliente(String id, @NotBlank String nome, @NotBlank @Email String email, String telefone)
         implements Documento {
 }

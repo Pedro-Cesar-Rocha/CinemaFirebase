@@ -1,12 +1,10 @@
 package com.ifgoiano.cinemafirebase.controller;
 
-import com.ifgoiano.cinemafirebase.dto.request.SalaRequest;
 import com.ifgoiano.cinemafirebase.model.Sala;
 import com.ifgoiano.cinemafirebase.service.SalaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,20 +36,17 @@ public class SalaController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ADMIN')")
-    Sala criar(@Valid @RequestBody SalaRequest dados) {
+    Sala criar(@Valid @RequestBody Sala dados) {
         return service.criar(dados);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    Sala atualizar(@PathVariable String id, @Valid @RequestBody SalaRequest dados) {
+    Sala atualizar(@PathVariable String id, @Valid @RequestBody Sala dados) {
         return service.atualizar(id, dados);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('ADMIN')")
     void excluir(@PathVariable String id) {
         service.excluir(id);
     }

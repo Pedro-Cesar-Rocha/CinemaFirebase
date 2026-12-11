@@ -17,19 +17,11 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.BAD_REQUEST, mensagem);
     }
 
-    public static ApiException proibido(String mensagem) {
-        return new ApiException(HttpStatus.FORBIDDEN, mensagem);
-    }
-
     public static ApiException naoEncontrado(String mensagem) {
         return new ApiException(HttpStatus.NOT_FOUND, mensagem);
     }
 
     public static ApiException conflito(String mensagem) {
         return new ApiException(HttpStatus.CONFLICT, mensagem);
-    }
-
-    public static ApiException regra(String mensagem) {
-        return new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, mensagem);
     }
 }

@@ -1,16 +1,8 @@
 package com.ifgoiano.cinemafirebase.model;
 
-import lombok.Builder;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 
-import java.time.Instant;
-import java.util.List;
-
-@Builder
-public record Filme(String id, String titulo, String sinopse, String diretor, int duracaoMin,
-        Classificacao classificacao, List<String> generos, Status status, String posterUrl,
-        double mediaAvaliacao, long totalAvaliacoes, Instant criadoEm) implements Documento {
-
-    public enum Status {
-        EM_BREVE, EM_CARTAZ, ENCERRADO
-    }
+public record Filme(String id, @NotBlank String titulo, @NotBlank String sinopse, @NotBlank String diretor,
+        @Min(1) int duracaoMin, String posterUrl) implements Documento {
 }

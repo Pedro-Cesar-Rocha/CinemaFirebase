@@ -1,89 +1,74 @@
 package com.ifgoiano.cinemafirebase.repository;
 
-import com.google.cloud.firestore.CollectionReference;
-import com.google.cloud.firestore.DocumentReference;
-import com.google.cloud.firestore.Query;
-import com.google.cloud.firestore.Transaction;
+import com.ifgoiano.cinemafirebase.exception.ApiException;
 import com.ifgoiano.cinemafirebase.model.Documento;
 import com.ifgoiano.cinemafirebase.util.Mapeador;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
+import com.google.api.core.ApiFuture;
+import com.google.cloud.firestore.CollectionReference;
+import com.google.cloud.firestore.DocumentSnapshot;
+import com.google.cloud.firestore.Firestore;
+import com.google.cloud.firestore.Query;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
-/** Operacoes comuns de uma colecao; cada repositorio acrescenta apenas as suas consultas. */
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+/** CRUD basico de uma colecao do Firestore. */
 public abstract class FirestoreRepository<T extends Record & Documento> {
 
-    protected final Banco banco;
-    private final String nomeColecao;
+    private final CollectionReference colecao;
     private final Class<T> tipo;
     private final String rotulo;
 
-    public CollectionReference colecao() {
-        return banco.colecao(nomeColecao);
-    }
-
-    public DocumentReference ref(String id) {
-        return colecao().document(id);
+    protected FirestoreRepository(Firestore db, String nomeColecao, Class<T> tipo, String rotulo) {
+        this.colecao = db.collection(nomeColecao);
+        this.tipo = tipo;
+        this.rotulo = rotulo;
     }
 
     public String novoId() {
-        return colecao().document().getId();
+        return colecao.document().getId();
+    }
+
+    public List<T> listar() {
+        return consultar(colecao);
+    }
+
+    public List<T> listarPor(String campo, String valor) {
+        return consultar(colecao.whereEqualTo(campo, valor));
     }
 
     public T buscar(String id) {
-        return Banco.exigir(Banco.aguardar(ref(id).get()), tipo, rotulo);
+        DocumentSnapshot doc = aguardar(colecao.document(id).get());
+        if (!doc.exists()) {
+            throw ApiException.naoEncontrado(rotulo + " nao encontrado(a)");
+        }
+        return Mapeador.deMapa(tipo, doc.getId(), doc.getData());
     }
 
-    public T buscar(Transaction tx, String id) throws InterruptedException, ExecutionException {
-        return Banco.exigir(tx.get(ref(id)).get(), tipo, rotulo);
-    }
-
-    public Optional<T> procurar(Transaction tx, String id) throws InterruptedException, ExecutionException {
-        return Banco.ler(tx.get(ref(id)).get(), tipo);
-    }
-
-    public boolean existe(Transaction tx, String id) throws InterruptedException, ExecutionException {
-        return tx.get(ref(id)).get().exists();
-    }
-
-    protected List<T> listar(Query consulta) {
-        return banco.listar(consulta, tipo);
-    }
-
-    protected List<T> pagina(Query consulta, String apos, int limite) {
-        return banco.pagina(consulta, colecao(), apos, limite, tipo);
-    }
-
-    public void salvar(T documento) {
-        Banco.aguardar(ref(documento.id()).set(Mapeador.paraMapa(documento)));
-    }
-
-    public void salvar(Transaction tx, T documento) {
-        tx.set(ref(documento.id()), Mapeador.paraMapa(documento));
-    }
-
-    public void criar(Transaction tx, T documento) {
-        tx.create(ref(documento.id()), Mapeador.paraMapa(documento));
-    }
-
-    public void atualizar(String id, Map<String, Object> campos) {
-        Banco.aguardar(ref(id).update(campos));
-    }
-
-    public void atualizar(Transaction tx, String id, Map<String, Object> campos) {
-        tx.update(ref(id), campos);
+    /** Cria o documento ou substitui o que existe com o mesmo ID. */
+    public T salvar(T documento) {
+        aguardar(colecao.document(documento.id()).set(Mapeador.paraMapa(documento)));
+        return documento;
     }
 
     public void excluir(String id) {
-        Banco.aguardar(ref(id).delete());
+        aguardar(colecao.document(id).delete());
     }
 
-    public void excluir(Transaction tx, String id) {
-        tx.delete(ref(id));
+    private List<T> consultar(Query consulta) {
+        return aguardar(consulta.get()).getDocuments().stream()
+                .map(d -> Mapeador.deMapa(tipo, d.getId(), d.getData()))
+                .toList();
+    }
+
+    private static <R> R aguardar(ApiFuture<R> futuro) {
+        try {
+            return futuro.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        } catch (ExecutionException e) {
+            throw new IllegalStateException(e.getCause());
+        }
     }
 }
