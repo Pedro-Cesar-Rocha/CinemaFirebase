@@ -30,8 +30,11 @@ outro ainda usa (por exemplo, um filme com sessões).
 Perfis de acesso: quem está logado vê filmes, salas e sessões, e compra ingressos para si no botão
 **Comprar** da aba Sessões (`POST /api/ingressos/comprar` e `GET /api/ingressos/meus`). Só o **administrador** cadastra, altera e
 exclui, e só ele acessa todos os ingressos, clientes e usuários. O papel é um *custom claim* do Authentication; na aba
-**Usuários** um administrador promove ou rebaixa outras contas (`/api/usuarios`). Para o primeiro admin,
+**Usuários** um administrador promove, rebaixa ou exclui outras contas (`/api/usuarios`). Para o primeiro admin,
 suba a aplicação uma vez com a variável `CINEMA_ADMIN_EMAIL`.
+
+Qualquer usuário pode **excluir a própria conta** (`DELETE /api/usuarios/eu`). Excluir uma conta apaga também
+os ingressos e o cadastro de cliente dela. O único administrador não pode se excluir.
 
 ## Como executar
 

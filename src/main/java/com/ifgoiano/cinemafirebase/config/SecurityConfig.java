@@ -29,6 +29,7 @@ public class SecurityConfig {
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/ingressos/meus").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/ingressos/comprar").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/usuarios/eu").authenticated()
                         .requestMatchers("/api/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) ->

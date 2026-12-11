@@ -185,7 +185,7 @@ async function mostrarAssentos(sessao, sala, linha) {
     criar("td", { colSpan: linha.cells.length }, criar("p", {}, "Clique em um assento livre para comprar:"), ...fileiras)));
 }
 
-/** Contas do Authentication: o administrador promove ou rebaixa as outras. */
+/** Contas do Authentication: o administrador promove, rebaixa ou exclui as outras. */
 async function mostrarUsuarios(atual) {
   const usuarios = await api("GET", "usuarios");
   if (atual !== pedido) return;
@@ -197,12 +197,20 @@ async function mostrarUsuarios(atual) {
       await mostrar();
     }),
   }, u.admin ? "Remover admin" : "Tornar admin");
+  const excluir = (u) => criar("button", {
+    onclick: () => executar(async () => {
+      if (!confirm(`Excluir a conta ${u.email}? Os ingressos dela também serão apagados. Não dá para desfazer.`)) return;
+      avisar("");
+      await api("DELETE", `usuarios/${u.id}`);
+      await mostrar();
+    }),
+  }, "Excluir conta");
   $("lista").append(
     criar("tr", {}, ...["E-mail", "Papel", ""].map((c) => criar("th", {}, c))),
     ...usuarios.map((u) => criar("tr", {},
       criar("td", {}, u.email ?? u.id),
       criar("td", {}, u.admin ? "Administrador" : "Usuário"),
-      criar("td", {}, u.id === auth.currentUser.uid ? "(você)" : botao(u)))));
+      criar("td", {}, ...(u.id === auth.currentUser.uid ? ["(você)"] : [botao(u), excluir(u)])))));
 }
 
 async function mostrar() {
@@ -297,6 +305,12 @@ $("google").onclick = () => {
   executar(() => signInWithPopup(auth, new GoogleAuthProvider()));
 };
 $("sair").onclick = () => executar(() => signOut(auth));
+$("excluir-conta").onclick = () => executar(async () => {
+  if (!confirm("Excluir a sua conta? Os seus ingressos também serão apagados. Não dá para desfazer.")) return;
+  avisar("");
+  await api("DELETE", "usuarios/eu");
+  await signOut(auth);
+});
 
 onAuthStateChanged(auth, (usuario) => executar(async () => {
   // true = busca um token novo, para uma promocao a administrador valer sem sair da conta

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.security.Principal;
 import java.util.List;
 
-/** Somente para administradores (ver SecurityConfig). */
+/** Somente para administradores, menos excluir a propria conta (ver SecurityConfig). */
 @RestController
 @RequestMapping("/api/usuarios")
 @RequiredArgsConstructor
@@ -39,5 +39,18 @@ public class UsuarioController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void removerAdmin(@PathVariable String uid, Principal quemPediu) throws FirebaseAuthException {
         service.definirAdmin(uid, false, quemPediu.getName());
+    }
+
+    // "eu" = a conta de quem esta logado
+    @DeleteMapping("/eu")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void excluirPropria(Principal logado) throws FirebaseAuthException {
+        service.excluirPropria(logado.getName());
+    }
+
+    @DeleteMapping("/{uid}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void excluirOutra(@PathVariable String uid, Principal quemPediu) throws FirebaseAuthException {
+        service.excluirOutra(uid, quemPediu.getName());
     }
 }
