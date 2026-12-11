@@ -6,7 +6,7 @@ CRUD de cinema em **Java 21 + Spring Boot 4**, para mostrar o básico do **Fireb
 
 | Recurso | Uso |
 |---|---|
-| Authentication | Login por e-mail e senha. A API só aceita requisições com um ID token válido |
+| Authentication | Login por e-mail e senha ou Google. A API só aceita requisições com um ID token válido |
 | Cloud Firestore | Os 5 documentos (coleções) do sistema |
 | Cloud Storage | Somente as fotos dos filmes |
 
@@ -34,7 +34,7 @@ didático; não use assim em produção.
 1. No console do Firebase, em **Configurações do projeto → Contas de serviço**, gere uma chave privada e
    salve como `%USERPROFILE%\cinema-secrets\serviceAccount.json` (ou aponte `FIREBASE_CREDENTIALS`).
    **Nunca coloque esse arquivo no repositório.**
-2. Em **Authentication → Método de login**, deixe **E-mail/senha** ativado.
+2. Em **Authentication → Método de login**, deixe **E-mail/senha** e **Google** ativados.
 3. Suba a aplicação pelo IntelliJ ou com `.\mvnw.cmd spring-boot:run` (JDK 21).
 4. Abra `http://localhost:8081`, crie uma conta e use as abas.
 

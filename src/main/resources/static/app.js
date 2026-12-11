@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut,
+  GoogleAuthProvider, signInWithPopup,
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 // Configuracao publica do app Web (nao e segredo)
@@ -198,6 +199,10 @@ $("login").onsubmit = (evento) => {
   const entrar = evento.submitter.value === "criar" ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
   avisar("");
   executar(() => entrar(auth, email.value, senha.value));
+};
+$("google").onclick = () => {
+  avisar("");
+  executar(() => signInWithPopup(auth, new GoogleAuthProvider()));
 };
 $("sair").onclick = () => executar(() => signOut(auth));
 
